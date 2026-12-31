@@ -60,7 +60,7 @@ Without a token the server gets a **new Steam ID on every restart**, so it drops
 SBOX_GSLT=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ```
 
-Keep it in `.env` only — do not paste it into scripts, the repo, or chat.
+Keep it in `.env` only — do not paste it into scripts or the repo.
 
 ## Ports and firewall
 
