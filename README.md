@@ -90,24 +90,23 @@ For local testing on one machine, set `SBOX_ALLOW_LOCAL=1` and use `connect loca
 
 ## Accessing the server console
 
-The default `docker-compose.yml` runs the server detached (no TTY), so `docker attach` / `podman attach` will not work. To get an interactive console:
+The container runs with a TTY allocated, so you can attach directly:
 
-1. **Enable TTY in `docker-compose.yml`** (then recreate):
-   ```yaml
-   services:
-     sbox-server:
-       # ... existing config ...
-       tty: true
-       stdin_open: true
-   ```
-   Then run `docker compose up -d --force-recreate` and `docker attach sbox-server` (or `podman attach`).
+```bash
+docker attach sbox-server
+# or
+podman attach sbox-server
+```
 
-2. **Query the lobby ID without attaching** — the server logs it on startup (look for `Server started! (SteamID: ...)`), or probe the A2S_INFO query port (UDP 27016):
-   ```bash
-   echo -ne '\xff\xff\xff\xffTSource Engine Query\0' | nc -u -w 2 <host> 27016
-   ```
+Once attached, type `status` to print the current lobby ID and connection info.
 
-3. **Run `status` in the server console** — once attached, type `status` to print the current lobby ID and connection info.
+To detach without stopping the server: `Ctrl+P`, then `Ctrl+Q`.
+
+**Query the lobby ID without attaching** — the server logs it on startup (look for `Server started! (SteamID: ...)`), or probe the A2S_INFO query port (UDP 27016):
+
+```bash
+echo -ne '\xff\xff\xff\xffTSource Engine Query\0' | nc -u -w 2 <host> 27016
+```
 
 ## Updating
 

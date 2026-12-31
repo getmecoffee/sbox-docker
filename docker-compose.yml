@@ -15,6 +15,9 @@ services:
     # server list before Docker sends SIGKILL.
     stop_signal: SIGTERM
     stop_grace_period: 30s
+    # Allocate a TTY so `docker attach` / `podman attach` works for the server console.
+    tty: true
+    stdin_open: true
     env_file:
       - .env
     ports:
