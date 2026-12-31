@@ -1,4 +1,4 @@
-# s&box Dedicated Server — Docker
+# s&box Dedicated Server - Docker
 
 Runs the official s&box dedicated server (Steam App ID **1892930**) in a container.
 The image is based on `steamcmd/steamcmd:ubuntu-24`; the server is installed and updated by SteamCMD at container start, so it is always current.
@@ -21,7 +21,7 @@ Logs:
 docker compose logs -f sbox-server
 ```
 
-**First boot downloads ~9.5 GB** (Steam App 1892930) and takes a while — expect roughly 15–25 minutes and about 10 GB of free disk under `./data`. Later starts only *validate* the install, so they are fast.
+**First boot downloads ~9.5 GB** (Steam App 1892930) and takes a while - expect roughly 15-25 minutes and about 10 GB of free disk under `./data`. Later starts only *validate* the install, so they are fast.
 
 ## Configuration
 
@@ -34,17 +34,17 @@ Everything lives in `.env` (gitignored). See `.env.example` for the full list.
 | `SBOX_HOSTNAME` | `s&box Dedicated Server` | Server title |
 | `SBOX_PORT` | `27015` | Game traffic port (UDP) |
 | `SBOX_QUERY_PORT` | `27016` | Server query port (UDP) |
-| `SBOX_GSLT` | *(empty)* | Steam Game Server Login Token → persistent Steam ID |
+| `SBOX_GSLT` | *(empty)* | Steam Game Server Login Token -> persistent Steam ID |
 | `SBOX_BETA` | *(empty)* | Set to `staging` to track the staging branch |
 | `SBOX_STEAM_USER` / `SBOX_STEAM_PASSWORD` | *(empty)* | Authenticated SteamCMD login (fallback, see below) |
 | `SBOX_SKIP_UPDATE` | `0` | `1` skips the SteamCMD update on start |
 | `SBOX_ALLOW_LOCAL` | `0` | `1` opens loopback for local `connect local` testing |
 | `SBOX_EXTRA_ARGS` | *(empty)* | Extra `sbox-server` flags |
-| `SBOX_WORKSHOP_COLLECTION` | *(empty)* | Steam Workshop collection ID → `+host_workshop_collection` |
+| `SBOX_WORKSHOP_COLLECTION` | *(empty)* | Steam Workshop collection ID -> `+host_workshop_collection` |
 
 ### Workshop addons
 
-To load addons/maps/games from the Steam Workshop, set a collection ID (the number at the end of the collection's URL, `…?id=<ID>`; the collection must be public):
+To load addons/maps/games from the Steam Workshop, set a collection ID (the number at the end of the collection's URL, `...?id=<ID>`; the collection must be public):
 
 ```
 SBOX_WORKSHOP_COLLECTION=3842887665
@@ -60,14 +60,14 @@ Without a token the server gets a **new Steam ID on every restart**, so it drops
 SBOX_GSLT=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ```
 
-Keep it in `.env` only — do not paste it into scripts or the repo.
+Keep it in `.env` only - do not paste it into scripts or the repo.
 
 ## Ports and firewall
 
 Both ports are UDP and must be reachable inbound:
 
-- `27015/udp` — game traffic (`+port`)
-- `27016/udp` — server queries / A2S_INFO (`+net_query_port`)
+- `27015/udp` - game traffic (`+port`)
+- `27016/udp` - server queries / A2S_INFO (`+net_query_port`)
 
 ```bash
 # Ubuntu/Debian host
@@ -131,11 +131,11 @@ Check `docker compose logs sbox-server`. Common causes: the update failed and no
 
 ## How it works
 
-- `Dockerfile` — Ubuntu 24.04 + SteamCMD, installs the runtime libraries (`libicu74`, `libfontconfig1`, `libssl3t64`, `libuuid1`, `tini`) and the entrypoint. `tini` is PID 1 so SIGTERM is forwarded to the server.
-- `entrypoint.sh` — verifies the Steam client SDK link, installs/updates the server with retries, then `exec`s `sbox-server` with the configured flags.
-- `docker-compose.yml` — publishes the two UDP ports and persists two volumes:
-  - `./data/server` → `/data/server` (the installed server)
-  - `./data/steam` → `/root/.local/share/Steam` (SteamCMD client + cached login)
+- `Dockerfile` - Ubuntu 24.04 + SteamCMD, installs the runtime libraries (`libicu74`, `libfontconfig1`, `libssl3t64`, `libuuid1`, `tini`) and the entrypoint. `tini` is PID 1 so SIGTERM is forwarded to the server.
+- `entrypoint.sh` - verifies the Steam client SDK link, installs/updates the server with retries, then `exec`s `sbox-server` with the configured flags.
+- `docker-compose.yml` - publishes the two UDP ports and persists two volumes:
+  - `./data/server` -> `/data/server` (the installed server)
+  - `./data/steam` -> `/root/.local/share/Steam` (SteamCMD client + cached login)
 - `stop_grace_period: 30s` lets the server save player data and leave the Steam master server list before SIGKILL.
 
 The container runs as root **inside** the container. Under rootless podman that maps to your own user on the host, so `./data` stays owned by you. For rootful Docker on a VPS, add a `user:` if you want to drop privileges further.
