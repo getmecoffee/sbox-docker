@@ -64,14 +64,13 @@ Keep it in `.env` only - do not paste it into scripts or the repo.
 
 ## Ports and firewall
 
-Both ports are UDP and must be reachable inbound:
+**UDP 27016 (query port) must be reachable** for the server to appear in the Steam server browser and for A2S_INFO queries.
 
-- `27015/udp` - game traffic (`+port`)
-- `27016/udp` - server queries / A2S_INFO (`+net_query_port`)
+**UDP 27015 (game port) does not need port forwarding** by default — game traffic flows through Steam's relay infrastructure. Players connect by lobby ID, not IP. Only forward 27015 if you set `SBOX_ALLOW_LOCAL=1` for direct local connections.
 
 ```bash
-# Ubuntu/Debian host
-sudo ufw allow 27015:27016/udp
+# Ubuntu/Debian host - only query port required
+sudo ufw allow 27016/udp
 ```
 
 Also allow outbound HTTPS (TCP 443) and Steam's UDP ports for package downloads and Steam sign-in.
