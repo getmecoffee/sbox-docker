@@ -88,6 +88,27 @@ Do not include the `steamid:` prefix. The lobby only exists once your game code 
 
 For local testing on one machine, set `SBOX_ALLOW_LOCAL=1` and use `connect local`.
 
+## Accessing the server console
+
+The default `docker-compose.yml` runs the server detached (no TTY), so `docker attach` / `podman attach` will not work. To get an interactive console:
+
+1. **Enable TTY in `docker-compose.yml`** (then recreate):
+   ```yaml
+   services:
+     sbox-server:
+       # ... existing config ...
+       tty: true
+       stdin_open: true
+   ```
+   Then run `docker compose up -d --force-recreate` and `docker attach sbox-server` (or `podman attach`).
+
+2. **Query the lobby ID without attaching** — the server logs it on startup (look for `Server started! (SteamID: ...)`), or probe the A2S_INFO query port (UDP 27016):
+   ```bash
+   echo -ne '\xff\xff\xff\xffTSource Engine Query\0' | nc -u -w 2 <host> 27016
+   ```
+
+3. **Run `status` in the server console** — once attached, type `status` to print the current lobby ID and connection info.
+
 ## Updating
 
 The container runs `steamcmd +app_update 1892930 validate` on every start, so `docker compose up -d` is enough to update. To update without restarting the service, or to update on a schedule, run SteamCMD against the persisted volume:
