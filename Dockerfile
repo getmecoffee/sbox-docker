@@ -3,7 +3,7 @@
 # Base: the official SteamCMD image on Ubuntu 24.04. It provides the distro
 # SteamCMD package; the s&box server itself is installed at container start by
 # entrypoint.sh so updates are always current.
-FROM steamcmd/steamcmd:ubuntu-24
+FROM docker.io/steamcmd/steamcmd:ubuntu-24
 
 # Runtime libraries the dedicated server needs on top of the SteamCMD base.
 # The server bundles its own .NET runtime (bin/dotnet), but .NET still requires
