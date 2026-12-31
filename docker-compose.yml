@@ -1,0 +1,31 @@
+# s&box dedicated server
+#
+#   cp .env.example .env     # then edit .env
+#   docker compose up -d --build
+#
+services:
+  sbox-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: sbox-server:latest
+    container_name: sbox-server
+    restart: unless-stopped
+    # Give the server time to save player data and leave the Steam master
+    # server list before Docker sends SIGKILL.
+    stop_signal: SIGTERM
+    stop_grace_period: 30s
+    env_file:
+      - .env
+    ports:
+      # game traffic + server query (both UDP)
+      - "${SBOX_PORT:-27015}:${SBOX_PORT:-27015}/udp"
+      - "${SBOX_QUERY_PORT:-27016}:${SBOX_QUERY_PORT:-27016}/udp"
+    volumes:
+      # installed dedicated server (survives image rebuilds)
+      # :Z relabels the host dir for the container; required on SELinux hosts
+      # (Fedora) and a no-op elsewhere.
+      - ./data/server:/data/server:Z
+      # SteamCMD client + cached login, so an authenticated login only needs
+      # Steam Guard once and the client is not re-downloaded on every rebuild
+      - ./data/steam:/root/.local/share/Steam:Z
